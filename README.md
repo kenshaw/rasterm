@@ -30,16 +30,17 @@
 
 # About
 
-`rasterm` draws a Go `image.Image` in a terminal. It writes the image with
-the graphics protocol that the terminal supports:
+`rasterm` is a Go package to encode images as Kitty, iTerm2, Sixel, or
+Unicode terminal graphics. It writes a Go `image.Image` with the graphics
+protocol that the terminal supports:
 
 - The Kitty graphics protocol, which kitty, Ghostty, WezTerm and Konsole
   support.
 - The inline images of iTerm2, which iTerm2 and WezTerm support.
 - Sixel, which foot, xterm, mlterm, Windows Terminal and others support.
 
-It can also draw an image as text, with half blocks and 24-bit color, in a
-terminal that has no graphics.
+In a terminal that has no graphics, it can draw the image as text, with
+Unicode half blocks and 24-bit color.
 
 `rasterm` asks the terminal which protocols it supports, so detection works
 over SSH and in tmux. It sends the bytes of a PNG or a JPEG as they are when
