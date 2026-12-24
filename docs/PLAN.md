@@ -37,8 +37,8 @@ The state below is at 2026-11-14.
 - `KittyEncoder.Animate` streams the frames of a finite animation to a Kitty
   terminal (D25, D28).
 - `go test ./...` writes each image in `testdata/` to the terminal that runs
-  it. CI sets `TERM_GRAPHICS=sixel`, and runs on Linux, macOS and Windows
-  (D16). [testdata/README.md](../testdata/README.md) records the source and the license of
+  it. CI sets `TERM_GRAPHICS=sixel`, and runs on Linux and Windows
+  (D16, D32). [testdata/README.md](../testdata/README.md) records the source and the license of
   each image.
 - The module declares `go 1.25.0` (D30). The code uses the idioms of that
   release, and `go fix -diff ./...` reports no change.
@@ -90,7 +90,7 @@ dbmeta D110. A bare number, as in D3, names a decision in this document.
 | [D13](#d13-each-format-that-an-encoder-can-send-as-is-has-its-own-interface-decided) | Each format that an encoder can send as is has its own interface | Decided |
 | [D14](#d14-kitty-sends-the-pixels-of-an-rgbimage-or-an-rgbaimage-as-they-are-decided-amended-by-d18) | Kitty sends the pixels of an RGBImage or an RGBAImage as they are | Decided. Amended by D18 |
 | [D15](#d15-the-module-requires-the-newest-golangorgx-modules-and-the-go-release-that-they-need-decided-amended-by-d30) | The module requires the newest golang.org/x modules, and the Go release that they need | Decided. Amended by D30 |
-| [D16](#d16-ci-tests-on-linux-macos-and-windows-on-the-go-release-of-gomod-and-the-latest-decided) | CI tests on Linux, macOS and Windows, on the Go release of go.mod and the latest | Decided |
+| [D16](#d16-ci-tests-on-linux-macos-and-windows-on-the-go-release-of-gomod-and-the-latest-decided-amended-by-d32) | CI tests on Linux, macOS and Windows, on the Go release of go.mod and the latest | Decided. Amended by D32 |
 | [D17](#d17-a-protocol-that-term_graphics-names-turns-off-each-other-protocol-decided-amends-d3-amends-d12) | A protocol that TERM_GRAPHICS names turns off each other protocol | Decided. Amends D3. Amends D12 |
 | [D18](#d18-kitty-compresses-raw-pixels-with-zlib-when-they-compress-well-decided-amends-d14-amended-by-d19) | Kitty compresses raw pixels with zlib when they compress well | Decided. Amends D14. Amended by D19 |
 | [D19](#d19-the-zlib-stream-is-never-flushed-decided-amends-d18) | The zlib stream is never flushed | Decided. Amends D18 |
@@ -106,6 +106,7 @@ dbmeta D110. A bare number, as in D3, names a decision in this document.
 | [D29](#d29-kittystream-shows-pictures-of-any-number-as-one-kitty-image-with-two-frames-decided) | KittyStream shows pictures of any number as one Kitty image, with two frames | Decided |
 | [D30](#d30-the-module-builds-with-go-125-decided-amends-d15) | The module builds with Go 1.25 | Decided. Amends D15 |
 | [D31](#d31-a-frame-is-one-write-the-program-chooses-to-animate-and-there-is-no-animator-decided) | A frame is one write, the program chooses to animate, and there is no Animator | Decided |
+| [D32](#d32-macos-cannot-fail-ci-decided-amends-d16) | macOS cannot fail CI | Decided. Amends D16 |
 
 ### D1. rasterm is a rewrite of BourgeoisBear/rasterm. Decided.
 
@@ -421,7 +422,7 @@ The code uses the idioms that Go 1.26 allows, such as `sync.OnceValue`,
 variable that is not copied. The modernizers of `go fix` in Go 1.27 report
 no change. They suggest only what the go directive allows.
 
-### D16. CI tests on Linux, macOS and Windows, on the Go release of go.mod and the latest. Decided.
+### D16. CI tests on Linux, macOS and Windows, on the Go release of go.mod and the latest. Decided. Amended by D32.
 
 Date: 2026-10-15.
 
@@ -1072,6 +1073,23 @@ and kept what the code does (D28).
   loop for iTerm, Sixel and half blocks.
 
 The code does not change.
+
+### D32. macOS cannot fail CI. Decided. Amends D16.
+
+Date: 2026-12-25. Source: a maintainer asked that macOS cannot fail CI.
+
+On 2026-12-24, the run for `99c4cc8` failed. GitHub reported for a macOS job:
+"The job was not acquired by Runner of type hosted even after multiple
+attempts". The run also reported an internal server error.
+
+- The Test workflow has no macOS job. It runs on Linux and Windows.
+- Its Linux job with the latest Go runs `go vet` with `GOOS=darwin`, which
+  finds code or tests that do not build on macOS. It does not run the tests.
+- The macOS workflow runs the build and the tests on `macos-latest`. It runs
+  only when a maintainer starts it.
+
+`continue-on-error` on the macOS jobs was not chosen. The run still waits for
+the runner, and an error of the run itself can still fail it.
 
 ## Open questions for the maintainers
 

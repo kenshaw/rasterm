@@ -28,7 +28,8 @@ go fix -diff ./...
 TERM_GRAPHICS=sixel go test -count=1 ./...
 ```
 
-CI runs the tests on Linux, macOS and Windows.
+CI runs the tests on Linux and Windows. A maintainer starts the macOS
+workflow by hand.
 
 `TERM_GRAPHICS=sixel` makes `Detect` select Sixel without a query, as CI
 does. Without it, `TestEncode` fails unless the terminal that runs the tests

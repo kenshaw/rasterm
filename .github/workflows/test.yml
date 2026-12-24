@@ -1,9 +1,11 @@
-# Tests rasterm on every push and pull request, on Linux, macOS and Windows.
+# Tests rasterm on every push and pull request, on Linux and Windows.
 #
 # Each platform runs on the Go release that go.mod declares and on the latest
 # stable release, so that the code builds on the oldest release it claims and
 # a change in a new release shows. term_unix.go and term_other.go build on
-# different platforms, which is why each one runs.
+# different platforms, which is why each one runs. macOS has no job here,
+# because GitHub sometimes has no macOS runner. A Linux job runs go vet for
+# macOS, and macos.yml runs the tests there by hand (D32).
 name: Test
 
 on:
@@ -21,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         go: ['1.25', 'stable']
     defaults:
       run:
@@ -49,6 +51,15 @@ jobs:
 
       - name: Vet
         if: matrix.os == 'ubuntu-latest' && matrix.go == 'stable'
+        run: go vet ./...
+
+      # go vet reads the types of the code and the tests, so it finds code that
+      # does not build on macOS
+      - name: Vet for macOS
+        if: matrix.os == 'ubuntu-latest' && matrix.go == 'stable'
+        env:
+          GOOS: darwin
+          GOARCH: arm64
         run: go vet ./...
 
       - name: Build

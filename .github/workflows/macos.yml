@@ -1,0 +1,39 @@
+# Tests rasterm on macOS, only when a maintainer starts it.
+#
+# GitHub sometimes has no macOS runner, and the job then fails before it
+# starts. This workflow is apart from test.yml, so that a macOS job cannot
+# fail a push or a pull request (D32).
+name: macOS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: macos-latest (go ${{ matrix.go }})
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ['1.25', 'stable']
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: ${{ matrix.go }}
+          check-latest: true
+
+      - name: Build
+        run: go build ./...
+
+      # TERM_GRAPHICS gives TestEncode an encoder, as in test.yml
+      - name: Test
+        env:
+          TERM_GRAPHICS: sixel
+        run: go test -count=1 ./...

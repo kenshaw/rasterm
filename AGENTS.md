@@ -146,9 +146,11 @@ go fix -diff ./...
 TERM_GRAPHICS=sixel go test -count=1 ./...
 ```
 
-CI runs the build and the tests on Linux, macOS and Windows, on the Go
-release of `go.mod` and on the latest (D16). `term_other.go` builds on
-Windows only, so run `GOOS=windows go vet ./...` after you change it.
+CI runs the build and the tests on Linux and Windows, on the Go release of
+`go.mod` and on the latest (D16). It runs only `go vet` for macOS, and a
+maintainer starts the macOS workflow by hand (D32). `term_other.go` builds on
+Windows only, so run `GOOS=windows go vet ./...` after you change it. After
+you change `term_unix.go`, run `GOOS=darwin go vet ./...`.
 
 `TestEncode` fails with "term graphics not available" when no protocol is
 detected, so set `TERM_GRAPHICS` as CI does. `Detect` then asks the
