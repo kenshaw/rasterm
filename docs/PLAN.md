@@ -107,6 +107,7 @@ dbmeta D110. A bare number, as in D3, names a decision in this document.
 | [D30](#d30-the-module-builds-with-go-125-decided-amends-d15) | The module builds with Go 1.25 | Decided. Amends D15 |
 | [D31](#d31-a-frame-is-one-write-the-program-chooses-to-animate-and-there-is-no-animator-decided) | A frame is one write, the program chooses to animate, and there is no Animator | Decided |
 | [D32](#d32-macos-cannot-fail-ci-decided-amends-d16) | macOS cannot fail CI | Decided. Amends D16 |
+| [D33](#d33-a-workflow-publishes-the-github-release-when-a-version-tag-is-pushed-decided) | A workflow publishes the GitHub release when a version tag is pushed | Decided |
 
 ### D1. rasterm is a rewrite of BourgeoisBear/rasterm. Decided.
 
@@ -1090,6 +1091,20 @@ attempts". The run also reported an internal server error.
 
 `continue-on-error` on the macOS jobs was not chosen. The run still waits for
 the runner, and an error of the run itself can still fail it.
+
+### D33. A workflow publishes the GitHub release when a version tag is pushed. Decided.
+
+Date: 2026-12-25. Source: a maintainer chose this for every project that
+publishes GitHub releases.
+
+A push of a tag that starts with `v` starts `release.yml`. The workflow
+publishes a release with the tag as its title and the message of the tag as
+its notes. It refuses a lightweight tag, such as v0.3.1, because that tag has
+no message of its own. It uses the token of the workflow, so no person or
+agent needs a credential that can publish.
+
+A maintainer can also start the workflow by hand, for an annotated tag that
+has no release.
 
 ## Open questions for the maintainers
 

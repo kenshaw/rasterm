@@ -176,6 +176,23 @@ decision that the change makes.
 `.golangci.yml` is out of date, and CI does not run `golangci-lint`. Open
 question 2 in `docs/PLAN.md` asks the maintainers about it.
 
+## Releases
+
+When a maintainer pushes a version tag, `.github/workflows/release.yml`
+publishes the GitHub release (D33). Create and push a tag only when a
+maintainer says so. The tag must be annotated, because its message is the
+notes. Write the notes to a file, and then create the tag:
+
+```sh
+git tag -a --cleanup=whitespace -F notes.md vX.Y.Z
+```
+
+Without `--cleanup=whitespace`, git removes each Markdown heading, because it
+starts with `#`.
+
+CI does not run the tests on macOS (D32). Before a release, run them on macOS,
+or tell the maintainer that they did not run there.
+
 ## Writing documentation
 
 A new document goes in `docs/`. Only `README.md`, `AGENTS.md`, `CLAUDE.md`

@@ -1,0 +1,39 @@
+# Publishes a GitHub release when a maintainer pushes a version tag (D33).
+#
+# The notes are the message of the tag, so the tag must be annotated. A
+# maintainer can also start this workflow by hand, for a tag that has no
+# release.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to publish
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      # the checkout can replace an annotated tag with its commit, so fetch the
+      # tag again. A lightweight tag has no notes, and stops the job
+      - name: Publish the release
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          if [ "$(git cat-file -t "refs/tags/$TAG")" != tag ]; then
+            echo "$TAG is not an annotated tag"
+            exit 1
+          fi
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-from-tag
