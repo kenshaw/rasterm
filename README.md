@@ -367,6 +367,6 @@ go run golang.org/x/perf/cmd/benchstat@latest new.txt
 # History
 
 `rasterm` began as a fork of
-[`BourgeoisBear/rasterm`](https://github.com/BourgeoisBear/rasterm), by Jason
-Stewart, which was rewritten in 2023 (D1) and has changed much since. The
-copyright notice of that project stays in [LICENSE](LICENSE).
+[`BourgeoisBear/rasterm`](https://github.com/BourgeoisBear/rasterm). It was
+rewritten in 2023 (D1) and has changed much since. The copyright notice
+of that project stays in [LICENSE](LICENSE).

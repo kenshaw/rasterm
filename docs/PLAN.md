@@ -113,7 +113,7 @@ dbmeta D110. A bare number, as in D3, names a decision in this document.
 
 Date: 2023-11-19. Commit: `49c2256`.
 
-Jason Stewart wrote `github.com/BourgeoisBear/rasterm` in 2021. A maintainer forked
+`github.com/BourgeoisBear/rasterm` dates from 2021. A maintainer forked
 it and rewrote it in one commit, "Rewrite". The rewrite put the three
 encoders behind one `Encoder` interface, added `TermType`, and moved the test
 images to `testdata/`. The README says "Fork/rewrite of `rasterm`" and links
@@ -160,7 +160,7 @@ default takes.
 
 Date: 2021-03-16. Commit: `707d360`. Kept in `49c2256`.
 
-Jason Stewart made the iTerm encoder send a PNG only for an
+The original package made the iTerm encoder send a PNG only for an
 `*image.Paletted`, and a JPEG for every other image. The commit message
 names "wez perf issue", which is a performance problem in WezTerm. A maintainer kept
 the rule in the rewrite. `DefaultJPEGQuality` sets the quality, and is 93.
@@ -185,9 +185,9 @@ before. The text below is as it was written.
 
 tblfmt D37 records that no `xo` project makes a promise about its API. A
 change can rename or remove an exported identifier when that makes the code
-better. `rasterm` is under `github.com/kenshaw`, and nothing shows that Ken
-applied this rule here. The tags are all `v0`, which makes no promise under
-the rules of Go modules.
+better. `rasterm` is under `github.com/kenshaw`, and nothing shows that a
+maintainer applied this rule here. The tags are all `v0`, which makes no
+promise under the rules of Go modules.
 
 ### D8. rasterm is set up for coding agents as every xo repository is. Decided.
 
@@ -570,7 +570,7 @@ photo still goes raw.
 
 Date: 2026-10-20. Source: xo/usql issue 594.
 
-On 2026-10-19, kcoyner reported that the logo and `\chart` of `usql` show
+On 2026-10-19, a user reported that the logo and `\chart` of `usql` show
 in Ghostty and iTerm2, and show nothing in tmux 3.8 with
 `set -g allow-passthrough on`. tmux does not send the Kitty (APC) or the
 iTerm (OSC 1337) sequences to the outer terminal. It sends a sequence only
