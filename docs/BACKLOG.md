@@ -102,15 +102,18 @@ Find out with a test, on tmux 3.8, whether tmux gives the answers of the
 outer terminal to the pane when the queries go through the passthrough. Test
 it on one host and over SSH, with one client and with two.
 
-### Test Kitty animation and streams in a terminal
+### Test Kitty animation and streams in Ghostty and in tmux
 
 Source: D28 and D29, on 2026-11-14.
 
-The tests of `KittyAnimation` and `KittyStream` check the escape sequences,
-not what a terminal shows. Play an animation and a stream in kitty and in
-Ghostty 1.4.0, out of tmux and in tmux. Find out whether the root frame of
-an animation flickers before its gap is set, as Gemini warned, and whether
-kitty flickers when a stream edits the frame that is not shown.
+The tests of `KittyAnimation` and `KittyStream` read the escape sequences,
+not what a terminal shows. `iv` played animations and streams in kitty 0.50.0,
+and an animation in Ghostty 1.4.0 (iv D42, iv D43). No document records a test
+of a stream in Ghostty, or of either one in tmux. Play a stream in Ghostty
+1.4.0, and then play an animation and a stream in tmux, in kitty and in
+Ghostty. Find out whether the root frame of an animation flickers before its
+gap is set, as Gemini warned. Find out whether kitty flickers when a stream
+edits the frame that is not shown.
 
 ### Find out why an animation plays faster in Ghostty
 
@@ -134,21 +137,17 @@ write, before any answer.
 
 ## Users
 
-### Move the users to the API of D26
+### Move the last users to the API of D26
 
 Source: D26, on 2026-11-14.
 
-These programs use the API of v0.1.23, which D26 removed:
+D26 removed the API of v0.1.23. On 2026-12-25, `iv`, `usql`,
+`chromedp/termcast` and `chromedp/examples` require v0.3.1. The state of these
+programs is not known, because their repositories are not public under
+`kenshaw` or `xo`:
 
-- `iv` calls `Kitty.Available`, `ITerm.Available` and `Encode`, and takes a
-  `TermType` in `ivimg.Raw`. It can play an animation with
-  `KittyAnimation` when the protocol is Kitty.
-- `usql` reads `TERM_GRAPHICS` into a `TermType`, and calls `PendingInput`.
-  It must call `Detect` before its line editor starts, and give the keys
-  that `Detect` returns to the line editor.
-- `chartfmt` takes a `TermType`.
-- `chromedp/termcast` uses `NewDefaultEncoder` with encoders that have
-  `NoNewline`.
-- `fv` and the examples of `chromedp` call `Available` and `Encode`.
+- `chartfmt` took a `TermType`.
+- `fv` called `Available` and `Encode`.
 
-The changes are in those repositories, not here.
+Ask a maintainer where they are. The changes are in those repositories, not
+here.

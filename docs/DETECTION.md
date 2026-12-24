@@ -73,7 +73,7 @@ DA1 reply, or until the 250 ms of D23 pass. It sets keys aside as D24 does.
 | Query | Sequence | Reply | Gives |
 | --- | --- | --- | --- |
 | Kitty graphics | `ESC _G i=31,s=1,v=1,a=q,t=d,f=24;AAAA ESC \` | `ESC _G i=31;OK ESC \` | Kitty |
-| Kitty animation | `ESC _G a=q,i=32,e=a ESC \` (kitty 0.50.0 and later) | `ESC _G i=32,e=a;OK ESC \`. A reply without `e`, or no reply, means not reported | animation, see open question 7 of PLAN.md |
+| Kitty animation | `ESC _G a=q,i=32,e=a ESC \` (kitty 0.50.0 and later) | `ESC _G i=32,e=a;OK ESC \`. A reply without `e`, or no reply, means not reported | animation, see D31 in PLAN.md |
 | XTVERSION | `CSI > 0 q` | `DCS > \| name version ST` | the name and version, for iTerm and for the list of quirks |
 | Sixel colors | `CSI ? 1 ; 1 ; 0 S` | `CSI ? 1 ; 0 ; n S` | the color registers of Sixel |
 | Cell size | `CSI 16 t` | `CSI 6 ; h ; w t` | the size of a cell in pixels |

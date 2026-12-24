@@ -13,7 +13,7 @@ half blocks, when `TERM_GRAPHICS` asks for it (D12). `Detect` asks the
 terminal which protocols it supports, and selects one (D26, D27). It can
 also stream the frames of an animation to a Kitty terminal (D25).
 
-The main user is `github.com/kenshaw/iv`, a command-line image viewer. `iv`
+The main user is `github.com/xo/iv`, a command-line image viewer. `iv`
 draws each image and each frame of an animation with `rasterm`.
 
 ## Current state
@@ -42,8 +42,9 @@ The state below is at 2026-11-14.
   each image.
 - The module declares `go 1.25.0` (D30). The code uses the idioms of that
   release, and `go fix -diff ./...` reports no change.
-- The programs that use `rasterm`, such as `iv` and `usql`, still use the
-  API of v0.1.23. [BACKLOG.md](BACKLOG.md) lists the change in each one.
+- On 2026-12-25, `iv`, `usql`, `chromedp/termcast` and `chromedp/examples`
+  require v0.3.1. [BACKLOG.md](BACKLOG.md) lists the programs whose state is
+  not known.
 
 ## Direction
 
@@ -101,9 +102,10 @@ dbmeta D110. A bare number, as in D3, names a decision in this document.
 | [D25](#d25-kitty-streams-a-finite-animation-as-the-frames-of-one-image-decided-amended-by-d28) | Kitty streams a finite animation as the frames of one image | Decided. Amended by D28 |
 | [D26](#d26-detect-asks-the-terminal-for-each-protocol-and-replaces-available-decided-amends-d3-amends-d4-amends-d23-amends-d24-amended-by-d27-amended-by-d28) | Detect asks the terminal for each protocol, and replaces Available | Decided. Amends D3. Amends D4. Amends D23. Amends D24. Amended by D27. Amended by D28 |
 | [D27](#d27-detect-takes-a-context-and-the-options-are-functional-decided-amends-d26) | Detect takes a context, and the options are functional | Decided. Amends D26 |
-| [D28](#d28-the-code-of-d25-and-d26-makes-these-choices-proposed-amends-d25-amends-d26) | The code of D25 and D26 makes these choices | Proposed. Amends D25. Amends D26 |
-| [D29](#d29-kittystream-shows-pictures-of-any-number-as-one-kitty-image-with-two-frames-proposed) | KittyStream shows pictures of any number as one Kitty image, with two frames | Proposed |
+| [D28](#d28-the-code-of-d25-and-d26-makes-these-choices-decided-amends-d25-amends-d26) | The code of D25 and D26 makes these choices | Decided. Amends D25. Amends D26 |
+| [D29](#d29-kittystream-shows-pictures-of-any-number-as-one-kitty-image-with-two-frames-decided) | KittyStream shows pictures of any number as one Kitty image, with two frames | Decided |
 | [D30](#d30-the-module-builds-with-go-125-decided-amends-d15) | The module builds with Go 1.25 | Decided. Amends D15 |
+| [D31](#d31-a-frame-is-one-write-the-program-chooses-to-animate-and-there-is-no-animator-decided) | A frame is one write, the program chooses to animate, and there is no Animator | Decided |
 
 ### D1. rasterm is a rewrite of BourgeoisBear/rasterm. Decided.
 
@@ -946,9 +948,13 @@ for the answers. `pollIn` waits at most 20 ms at a time, and then checks the
 context. `WithGetenv` lets a test give `Detect` an environment, and lets a
 program such as `usql` give its own `TERM_GRAPHICS`.
 
-### D28. The code of D25 and D26 makes these choices. Proposed. Amends D25. Amends D26.
+### D28. The code of D25 and D26 makes these choices. Decided. Amends D25. Amends D26.
 
 Date: 2026-11-14. Source: the implementation of D25, D26 and D27.
+
+A maintainer accepted this decision on 2026-12-25. It was Proposed
+before. The text below is as it was written. D31 answers open questions 6, 7
+and 8, which the text names.
 
 The implementation made these choices, which no maintainer chose:
 
@@ -988,10 +994,15 @@ The encoders read no package state now. `BenchmarkEncode`,
 less, which is noise, the output has the same bytes, and each image is one
 call to Write.
 
-### D29. KittyStream shows pictures of any number as one Kitty image, with two frames. Proposed.
+### D29. KittyStream shows pictures of any number as one Kitty image, with two frames. Decided.
 
 Date: 2026-11-14. Source: the `iv` session, for a maintainer, who wants `iv`
 to play every animation as one Kitty image.
+
+A maintainer accepted this decision on 2026-12-25. It was Proposed
+before. The text below is as it was written. After it was written, `iv`
+played streams in kitty 0.50.0, and made the stream its default on a terminal
+that plays Kitty animations (iv D42, iv D43).
 
 A Kitty animation of D25 stores every frame in the terminal. Ghostty keeps
 at most 320 MB of images for a screen, and kitty 320 MiB. A frame that does
@@ -1046,10 +1057,27 @@ CI tests on Go 1.25 and on the latest release (D16). `go fix -diff` exists
 only in Go 1.26 and later, so run it with a later Go. Its modernizers
 suggest only what the go directive allows.
 
+### D31. A frame is one write, the program chooses to animate, and there is no Animator. Decided.
+
+Date: 2026-12-25. Source: a maintainer answered open questions 6, 7 and 8,
+and kept what the code does (D28).
+
+- `KittyAnimation.Frame` writes each frame in one call to `Write`, as D9
+  says. The cost is memory: a frame of a 4K animation is about 44 MB after
+  base64, and one call holds all of it.
+- `Detect` asks the terminal whether it plays animations, and reports the
+  answer in `Terminal.KittyAnimation`. The program chooses whether to
+  animate, because older kitty and Ghostty play animations and do not answer.
+- `rasterm` has no `Animator` interface. A program such as `iv` keeps its own
+  loop for iTerm, Sixel and half blocks.
+
+The code does not change.
+
 ## Open questions for the maintainers
 
 An open question is not a decision. When a maintainer answers one, it becomes a
-decision above, and the question goes.
+decision above, and the question goes. The other questions keep their
+numbers.
 
 1. dbmeta D110 names the `xo` repositories, and `rasterm` is
    `github.com/kenshaw/rasterm`. D8 records that you asked for the same
@@ -1068,16 +1096,9 @@ decision above, and the question goes.
    receiver named for its type, and the encoders use `r`. The skill wants
    sentinel errors from `errors.New`, and D6 uses constants. D6 wins for
    the errors. Which wins for the receivers?
-6. D25 and D9 disagree. D9 writes an image in one call to Write. A frame of
-   a 4K animation is about 44 MB after base64, and one call holds all of it
-   in memory, next to the raw pixels. Does `Frame` write once for each frame,
-   or once for each chunk of 4096 bytes?
-7. kitty 0.50.0 and later answer a query for animation (`a=q,e=a`). Older
-   kitty and Ghostty can have animation and not answer. Must rasterm ask the
-   terminal, as it asks for Sixel (D23, D24), or does the program that uses
-   rasterm choose?
-8. Must rasterm have an `Animator` interface that iTerm, Sixel and half
-   blocks satisfy, frame by frame, or does `iv` keep its own loop for them?
+
+D31 answers questions 6, 7 and 8.
+
 9. In tmux, does rasterm also send the queries through the passthrough?
    It is not tested whether tmux gives the replies of the outer terminal
    to the pane. Today rasterm only asks tmux.

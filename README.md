@@ -49,10 +49,11 @@ one call.
 
 # Status
 
-The API changed after v0.1.23. `Protocol` replaced `TermType`, and `Detect`
+v0.2.0 changed the API. `Protocol` replaced `TermType`, and `Detect`
 and `Terminal.Encoder` replaced `Available`, `Encode`, `DefaultEncoder` and
-`PendingInput` (D26 and D27 in [docs/PLAN.md](docs/PLAN.md)). The change is
-not released yet.
+`PendingInput` (D26 and D27 in [docs/PLAN.md](docs/PLAN.md)). A program that
+uses v0.1.23 or earlier must change its calls before it moves to v0.2.0 or
+later.
 
 # Installing
 
@@ -339,9 +340,9 @@ go run golang.org/x/perf/cmd/benchstat@latest new.txt
 | [`zuzu`][zuzu] [![Releases][zuzu-status]][zuzu-releases] | Charts and diagrams in pure Go, from a Vega spec, DOT or Mermaid. |
 | [`okage`][okage] [![Releases][okage-status]][okage-releases] | A pure Go port of resvg, which renders SVG to an image. |
 
-[iv]: https://github.com/kenshaw/iv "iv"
-[iv-status]: https://img.shields.io/github/v/release/kenshaw/iv?display_name=tag&sort=semver "Latest Release"
-[iv-releases]: https://github.com/kenshaw/iv/releases "Releases"
+[iv]: https://github.com/xo/iv "iv"
+[iv-status]: https://img.shields.io/github/v/release/xo/iv?display_name=tag&sort=semver "Latest Release"
+[iv-releases]: https://github.com/xo/iv/releases "Releases"
 [usql]: https://github.com/xo/usql "usql"
 [usql-status]: https://img.shields.io/github/v/release/xo/usql?display_name=tag "Latest Release"
 [usql-releases]: https://github.com/xo/usql/releases "Releases"

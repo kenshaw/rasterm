@@ -4,7 +4,7 @@
 iTerm and Sixel protocols, or as text with half blocks (D12). It is one Go
 package, `github.com/kenshaw/rasterm`, with no command. `Detect` asks the
 terminal which protocols it supports (D26, D27), and `Terminal.Encoder`
-returns the encoder for it. Its main user is `github.com/kenshaw/iv`, a
+returns the encoder for it. Its main user is `github.com/xo/iv`, a
 command-line image viewer, which draws each image and each frame of an
 animation with `rasterm`.
 
@@ -37,7 +37,7 @@ every other agent read the same rules. Edit this file, not that one.
 | changing what an encoder sends as is | `png.go`, `jpeg.go` and `rgb.go`, then D13 and D14 |
 | changing the half-block encoder | `halfblock.go`, then D12. It does not scale and does not add a dependency |
 | changing how the output goes through tmux | `tmux.go`, then D20 and D21 |
-| changing the animation of Kitty | `animate.go` and `stream.go`, then D25, D28 and D29, and open questions 6 to 8 |
+| changing the animation of Kitty | `animate.go` and `stream.go`, then D25, D28, D29 and D31 |
 | changing how Kitty draws an image in tmux | `placeholder.go`, then D22. Never edit `placeholder_table.go` by hand |
 | adding or changing a test image | [testdata/README.md](testdata/README.md). Record its source, license and SHA-256, and what path of the code it reaches |
 | asking why detection or animation has its design | [docs/DETECTION.md](docs/DETECTION.md) and [docs/KITTY_ANIMATION.md](docs/KITTY_ANIMATION.md), the design records of D26 and D25 |

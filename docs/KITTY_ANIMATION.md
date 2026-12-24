@@ -3,10 +3,9 @@
 Status: the design record of D25, revision 2, after critiques by Gemini 3.1
 Pro, GPT-6 Astra (OpenAI Pro) and DeepSeek V4 Pro on 2026-11-13. A
 maintainer accepted the revised draft on 2026-11-14, and `animate.go`
-follows it, with the choices of D28. Open questions 6, 7 and 8 in
-[PLAN.md](PLAN.md) ask the maintainers the questions at the end of this
-document. The sections before the revised draft are kept as they were
-written, so they describe the code before the change.
+follows it, with the choices of D28. D31 in [PLAN.md](PLAN.md) answers the
+questions at the end of this document. The sections before the revised draft
+are kept as they were written, so they describe the code before the change.
 
 ## Context
 
@@ -243,7 +242,7 @@ func (a *KittyAnimation) Delete() error
 func (a *KittyAnimation) ID() uint32
 ```
 
-Questions for the maintainers, which are open questions 6, 7 and 8 in PLAN.md:
+Questions for the maintainers, which D31 in PLAN.md answers:
 
 1. One Write for each frame (D9), or one Write for each chunk of a frame?
 2. Does rasterm add a query for animation support (`a=q,e=a`, kitty 0.50.0
