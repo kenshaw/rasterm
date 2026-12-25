@@ -135,15 +135,16 @@ no harm, and `Detect` still works. `Detect` can leave the query out when the
 answer to the Kitty query comes first, but it sends all the queries in one
 write, before any answer.
 
-### Test detection in a real terminal on Windows
+### Test detection in WezTerm and in an older console on Windows
 
 Source: D35, on 2026-12-25.
 
-The tests of D35 play the terminal. Run a program that calls `Detect` and draws
-an image in the window of Windows Terminal, and of WezTerm. Make sure that the
-image shows, also from `cmd.exe`. `Detect` puts the modes of the console back,
-so a console that does not have `ENABLE_VIRTUAL_TERMINAL_PROCESSING` on needs
-the program to set it before it draws.
+Detection and the image work in the window of Windows Terminal 1.24. Run a
+program that calls `Detect` and draws an image in the window of WezTerm, and in
+the console of an older Windows. Make sure that the image shows. `Detect` puts
+the modes of the console back, so a console that does not have
+`ENABLE_VIRTUAL_TERMINAL_PROCESSING` on needs the program to set it before it
+draws.
 
 ## Users
 

@@ -1169,6 +1169,14 @@ It uses the host that is part of Windows, and CI runs it. A separate program
 tested the host of Windows Terminal, with answers for Kitty and for Sixel. No
 test used the window of a real terminal.
 
+Result on 2026-12-25, after v0.4.0: a program drew an image in the window of
+Windows Terminal 1.24, on Windows 11 26H2. `Detect` found Sixel and the size of
+a cell in about 10 ms, and the image showed, from PowerShell and from
+`cmd.exe`. In both, `ENABLE_VIRTUAL_TERMINAL_PROCESSING` was on when the
+program started. Windows Terminal did not report its name, its version or its
+number of Sixel colors, so `Name`, `Version` and `SixelColors` stay empty
+there.
+
 ## Open questions for the maintainers
 
 An open question is not a decision. When a maintainer answers one, it becomes a
