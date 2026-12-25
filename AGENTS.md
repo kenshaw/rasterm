@@ -98,9 +98,11 @@ dbmeta D110. A bare number, as in D3, names a decision of this repository, in
   `zlib_test.go` holds those of D18, `tmux_test.go` holds those of D20 and
   D21, `placeholder_test.go` holds those of D22, and `halfblock_test.go`
   holds those of D12. `detect_test.go` holds the tests of `Detect` that need
-  no terminal, `term_linux_test.go` holds those that need one, in a
-  pseudo-terminal (D23, D24, D26, D27), `animate_test.go` holds those of
-  D25, and `stream_test.go` holds those of D29. `docs_test.go` holds the checks of D8, and of `testdata/README.md`.
+  no terminal, `term_unix_test.go` holds those that need one, in a
+  pseudo-terminal, on Linux, macOS, FreeBSD, NetBSD and OpenBSD (D23, D24,
+  D26, D27, D34). Each `pty_*_test.go` opens the pseudo-terminal of one of
+  them. `animate_test.go` holds those of D25, and `stream_test.go` holds those
+  of D29. `docs_test.go` holds the checks of D8, and of `testdata/README.md`.
 
 ## Go conventions
 

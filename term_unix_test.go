@@ -1,3 +1,5 @@
+//go:build darwin || freebsd || linux || netbsd || openbsd
+
 package rasterm
 
 import (
@@ -7,19 +9,20 @@ import (
 	"image"
 	"os"
 	"reflect"
+	"runtime"
 	"slices"
-	"strconv"
 	"strings"
-	"syscall"
 	"testing"
 	"time"
 
 	"golang.org/x/sys/unix"
+	"golang.org/x/term"
 )
 
 // These tests open a pseudo-terminal. The test plays the terminal on the
 // master side, and the package asks its questions on the slave side, as on a
-// real terminal (D23). Opening a pseudo-terminal this way works on Linux.
+// real terminal (D23). openPtyFiles is different on each platform, so the
+// tests run only where a pty file has it (D34).
 
 func TestTermQuery(t *testing.T) {
 	const da1 = "\x1b[?62;4c"
@@ -191,24 +194,14 @@ func TestCanQueryTerm(t *testing.T) {
 // openPty opens a pseudo-terminal, and returns its master and slave sides.
 func openPty(t *testing.T) (*os.File, *os.File) {
 	t.Helper()
-	master, err := os.OpenFile("/dev/ptmx", os.O_RDWR|syscall.O_NOCTTY, 0)
+	master, slave, err := openPtyFiles()
 	if err != nil {
-		t.Skipf("no pseudo-terminal: %v", err)
+		t.Fatalf("expected a pseudo-terminal, got: %v", err)
 	}
-	t.Cleanup(func() { master.Close() })
-	fd := int(master.Fd())
-	if err := unix.IoctlSetPointerInt(fd, unix.TIOCSPTLCK, 0); err != nil {
-		t.Fatalf("expected no error, got: %v", err)
-	}
-	n, err := unix.IoctlGetInt(fd, unix.TIOCGPTN)
-	if err != nil {
-		t.Fatalf("expected no error, got: %v", err)
-	}
-	slave, err := os.OpenFile("/dev/pts/"+strconv.Itoa(n), os.O_RDWR|syscall.O_NOCTTY, 0)
-	if err != nil {
-		t.Fatalf("expected no error, got: %v", err)
-	}
-	t.Cleanup(func() { slave.Close() })
+	t.Cleanup(func() {
+		slave.Close()
+		master.Close()
+	})
 	return master, slave
 }
 
@@ -229,9 +222,16 @@ func answer(t *testing.T, master *os.File, reply string) {
 	}
 }
 
-// readLine reads one line from slave, which is back in canonical mode.
+// readLine reads one line from slave, which is back in canonical mode. On
+// macOS and OpenBSD, it reads in raw mode, because a line that came in raw mode
+// does not reach a read in canonical mode until the next key (D34).
 func readLine(t *testing.T, slave *os.File) string {
 	t.Helper()
+	if runtime.GOOS == "darwin" || runtime.GOOS == "openbsd" {
+		if _, err := term.MakeRaw(int(slave.Fd())); err != nil {
+			t.Fatalf("expected no error, got: %v", err)
+		}
+	}
 	if err := pollIn(context.Background(), int(slave.Fd()), time.Now().Add(2*time.Second)); err != nil {
 		t.Fatalf("expected input for the program, got: %v", err)
 	}

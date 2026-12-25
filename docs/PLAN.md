@@ -108,6 +108,7 @@ dbmeta D110. A bare number, as in D3, names a decision in this document.
 | [D31](#d31-a-frame-is-one-write-the-program-chooses-to-animate-and-there-is-no-animator-decided) | A frame is one write, the program chooses to animate, and there is no Animator | Decided |
 | [D32](#d32-macos-cannot-fail-ci-decided-amends-d16) | macOS cannot fail CI | Decided. Amends D16 |
 | [D33](#d33-a-workflow-publishes-the-github-release-when-a-version-tag-is-pushed-decided) | A workflow publishes the GitHub release when a version tag is pushed | Decided |
+| [D34](#d34-the-terminal-tests-run-on-linux-macos-and-the-bsds-decided) | The terminal tests run on Linux, macOS and the BSDs | Decided |
 
 ### D1. rasterm is a rewrite of BourgeoisBear/rasterm. Decided.
 
@@ -1105,6 +1106,31 @@ agent needs a credential that can publish.
 
 A maintainer can also start the workflow by hand, for an annotated tag that
 has no release.
+
+### D34. The terminal tests run on Linux, macOS and the BSDs. Decided.
+
+Date: 2026-12-25. Source: a maintainer accepted the tests on macOS, and then
+asked for a test of the detection on FreeBSD, NetBSD, OpenBSD and Windows.
+
+The tests that open a pseudo-terminal ran on Linux only, so no test read the
+answers of a terminal on another system. They are now in `term_unix_test.go`,
+which was `term_linux_test.go` in D23 and D24. Each `pty_*_test.go` opens a
+pseudo-terminal on one system. CI runs them on Linux only.
+
+On 2026-12-25, the tests passed on virtual machines with macOS 15.8.3, FreeBSD
+14.5, NetBSD 11.1 and OpenBSD 8.0, all on x86_64. The code of the package did
+not change.
+
+On macOS and OpenBSD, a line that the user types while `Detect` waits can come
+late. When the program then reads in canonical mode, it gets the line at the
+next key. No byte is lost. A program that reads in raw mode gets the line at
+once. On macOS, a change from raw mode to canonical mode is enough to cause
+this. On OpenBSD, it also needs a call to `poll`, which `Detect` uses for its
+timeout (D23). A test with no query showed both. So `readLine` in the tests
+reads in raw mode on these two systems.
+
+`Detect` does not ask the terminal on Windows. [BACKLOG.md](BACKLOG.md) holds
+what a test there found.
 
 ## Open questions for the maintainers
 
