@@ -6,6 +6,7 @@ import (
 	"errors"
 	"image"
 	"os"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -74,7 +75,9 @@ func WithGetenv(getenv func(string) string) DetectOption {
 //     one write, and reads the answers until the answer to DA1, which every
 //     terminal sends last. It waits up to the timeout.
 //  4. If the terminal cannot be asked, or does not answer, Detect reads the
-//     other variables of the environment, such as TERM and TERM_PROGRAM.
+//     other variables of the environment, such as TERM and TERM_PROGRAM. On
+//     Windows, it also reads them when the answers name no protocol, because
+//     the console of Windows can hide a protocol of the terminal (D35).
 //
 // When the terminal has more than one protocol, Detect selects Kitty, then
 // iTerm, then Sixel.
@@ -129,6 +132,12 @@ func Detect(ctx context.Context, opts ...DetectOption) (Terminal, []byte, error)
 		case err == nil:
 			t := parseReplies(replies)
 			t.Source, t.Protocol = SourceQuery, first(t.Protocols)
+			// the console host of Windows can hide a protocol of the terminal
+			if runtime.GOOS == "windows" && t.Protocol == None {
+				if v := envProtocols(o.getenv); len(v) != 0 {
+					t.Source, t.Protocol, t.Protocols = SourceEnv, first(v), v
+				}
+			}
 			return t, pending, nil
 		case !errors.Is(err, ErrTermResponseTimedOut):
 			return Terminal{}, pending, err
@@ -276,6 +285,14 @@ func isReply(seq []byte) bool {
 		return true
 	}
 	return false
+}
+
+// hasCellSize returns true when replies holds an answer to the query for the
+// size of a cell.
+func hasCellSize(replies [][]byte) bool {
+	return slices.ContainsFunc(replies, func(r []byte) bool {
+		return bytes.HasPrefix(r, []byte("\x1b[6;"))
+	})
 }
 
 // parseReplies returns what the answers to [termQueries] tell about the

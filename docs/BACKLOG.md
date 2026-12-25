@@ -135,30 +135,15 @@ no harm, and `Detect` still works. `Detect` can leave the query out when the
 answer to the Kitty query comes first, but it sends all the queries in one
 write, before any answer.
 
-### Query the terminal on Windows
+### Test detection in a real terminal on Windows
 
-Source: a test on Windows 11 26H2, on 2026-12-25 (D34).
+Source: D35, on 2026-12-25.
 
-On Windows, `Detect` reads only the environment, so it does not find Sixel. A
-prototype read the answers with `ReadConsoleInputW` and
-`ENABLE_VIRTUAL_TERMINAL_INPUT`. A test program played the terminal, so no
-real terminal window was tested. The result depends on the console host, which
-is the program between `rasterm` and the terminal:
-
-- The host of Windows Terminal 1.24 passes each query to the terminal, and the
-  answers come in order. The prototype found Kitty, Sixel, the cell size and
-  the keys that came early.
-- The host that is part of Windows answers DA1 itself, with no Sixel, and
-  drops the Kitty queries. It passes the other queries, and their answers came
-  about 20 ms after DA1. `Detect` must wait for them, or the program gets them
-  as input. When the terminal does not answer them, that wait takes the whole
-  timeout. A terminal that uses this host shows no Kitty and no Sixel to
-  `Detect`.
-
-Before this is built, a maintainer must decide if `Detect` reads the
-environment on Windows when the answers name no protocol. Without that, a
-terminal that the environment names today is no longer found when it uses the
-host of Windows.
+The tests of D35 play the terminal. Run a program that calls `Detect` and draws
+an image in the window of Windows Terminal, and of WezTerm. Make sure that the
+image shows, also from `cmd.exe`. `Detect` puts the modes of the console back,
+so a console that does not have `ENABLE_VIRTUAL_TERMINAL_PROCESSING` on needs
+the program to set it before it draws.
 
 ## Users
 

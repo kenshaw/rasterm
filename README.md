@@ -100,7 +100,9 @@ return enc.Encode(os.Stdout, img)
    terminal. It sends all its queries in one write, and waits for the
    answers up to the timeout, which is 250 ms by default.
 4. If the terminal cannot be asked, or does not answer, `Detect` reads the
-   other variables of the environment, such as `TERM` and `TERM_PROGRAM`.
+   other variables of the environment, such as `TERM` and `TERM_PROGRAM`. On
+   Windows, it also reads them when the answers name no protocol, because the
+   console of Windows can hide a protocol of the terminal.
 
 These options change what `Detect` reads:
 

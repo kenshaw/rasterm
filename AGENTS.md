@@ -31,7 +31,7 @@ every other agent read the same rules. Edit this file, not that one.
 | asking why something is the way it is | the decision index in [docs/PLAN.md](docs/PLAN.md) |
 | about to decide something that is not written down | the open questions at the end of [docs/PLAN.md](docs/PLAN.md). Ask a maintainer |
 | looking for work that is known and not done | [docs/BACKLOG.md](docs/BACKLOG.md) |
-| changing how a protocol is detected | `detect.go`, `term_unix.go` and `tmux.go`, then D3, D21, D23, D24, D26, D27 and D28 |
+| changing how a protocol is detected | `detect.go`, `term_unix.go`, `term_windows.go` and `tmux.go`, then D3, D21, D23, D24, D26, D27, D28 and D35 |
 | changing how an encoder writes its output | `encode.go`, then D9. Run the benchmarks below before and after |
 | changing the PNG that Kitty or iTerm sends | `png.go`, then D10 and D11 |
 | changing what an encoder sends as is | `png.go`, `jpeg.go` and `rgb.go`, then D13 and D14 |
@@ -87,8 +87,9 @@ dbmeta D110. A bare number, as in D3, names a decision of this repository, in
 - `term_unix.go` sends the queries of `detect.go` and reads the answers,
   one byte at a time, with a deadline and a context, and reads nothing after
   the answer to DA1 (D23, D27). It sets aside the keys that it reads, and
-  `Detect` returns them (D24, D26). `term_other.go` asks nothing on other
-  platforms, so `Detect` reads the environment there.
+  `Detect` returns them (D24, D26). `term_windows.go` does the same with the
+  console of Windows (D35). `term_other.go` asks nothing on other platforms,
+  so `Detect` reads the environment there.
 - `testdata/` holds the test images. Git does not convert them.
   `testdata/README.md` records the source, the license and the checksum of
   each one, and `TestEachTestImageHasAProvenance` checks it.
@@ -101,7 +102,8 @@ dbmeta D110. A bare number, as in D3, names a decision of this repository, in
   no terminal, `term_unix_test.go` holds those that need one, in a
   pseudo-terminal, on Linux, macOS, FreeBSD, NetBSD and OpenBSD (D23, D24,
   D26, D27, D34). Each `pty_*_test.go` opens the pseudo-terminal of one of
-  them. `animate_test.go` holds those of D25, and `stream_test.go` holds those
+  them. `term_windows_test.go` runs `Detect` in a pseudo console of Windows
+  (D35). `animate_test.go` holds those of D25, and `stream_test.go` holds those
   of D29. `docs_test.go` holds the checks of D8, and of `testdata/README.md`.
 
 ## Go conventions
@@ -150,9 +152,10 @@ TERM_GRAPHICS=sixel go test -count=1 ./...
 
 CI runs the build and the tests on Linux and Windows, on the Go release of
 `go.mod` and on the latest (D16). It runs only `go vet` for macOS, and a
-maintainer starts the macOS workflow by hand (D32). `term_other.go` builds on
-Windows only, so run `GOOS=windows go vet ./...` after you change it. After
-you change `term_unix.go`, run `GOOS=darwin go vet ./...`.
+maintainer starts the macOS workflow by hand (D32). After you
+change `term_windows.go`, run `GOOS=windows go vet ./...`. After you change
+`term_unix.go`, run `GOOS=darwin go vet ./...`. No job builds `term_other.go`,
+so run `GOOS=js GOARCH=wasm go vet ./...` after you change it.
 
 `TestEncode` fails with "term graphics not available" when no protocol is
 detected, so set `TERM_GRAPHICS` as CI does. `Detect` then asks the

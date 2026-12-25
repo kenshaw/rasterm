@@ -100,15 +100,16 @@ dbmeta D110. A bare number, as in D3, names a decision in this document.
 | [D23](#d23-the-query-for-sixel-waits-250-ms-and-reads-only-the-reply-decided-amends-d3-amended-by-d24-amended-by-d26) | The query for Sixel waits 250 ms, and reads only the reply | Decided. Amends D3. Amended by D24. Amended by D26 |
 | [D24](#d24-the-keys-that-the-query-for-sixel-reads-go-back-to-the-program-through-pendinginput-decided-amends-d23-amended-by-d26) | The keys that the query for Sixel reads go back to the program through PendingInput | Decided. Amends D23. Amended by D26 |
 | [D25](#d25-kitty-streams-a-finite-animation-as-the-frames-of-one-image-decided-amended-by-d28) | Kitty streams a finite animation as the frames of one image | Decided. Amended by D28 |
-| [D26](#d26-detect-asks-the-terminal-for-each-protocol-and-replaces-available-decided-amends-d3-amends-d4-amends-d23-amends-d24-amended-by-d27-amended-by-d28) | Detect asks the terminal for each protocol, and replaces Available | Decided. Amends D3. Amends D4. Amends D23. Amends D24. Amended by D27. Amended by D28 |
+| [D26](#d26-detect-asks-the-terminal-for-each-protocol-and-replaces-available-decided-amends-d3-amends-d4-amends-d23-amends-d24-amended-by-d27-amended-by-d28-amended-by-d35) | Detect asks the terminal for each protocol, and replaces Available | Decided. Amends D3. Amends D4. Amends D23. Amends D24. Amended by D27. Amended by D28. Amended by D35 |
 | [D27](#d27-detect-takes-a-context-and-the-options-are-functional-decided-amends-d26) | Detect takes a context, and the options are functional | Decided. Amends D26 |
-| [D28](#d28-the-code-of-d25-and-d26-makes-these-choices-decided-amends-d25-amends-d26) | The code of D25 and D26 makes these choices | Decided. Amends D25. Amends D26 |
+| [D28](#d28-the-code-of-d25-and-d26-makes-these-choices-decided-amends-d25-amends-d26-amended-by-d35) | The code of D25 and D26 makes these choices | Decided. Amends D25. Amends D26. Amended by D35 |
 | [D29](#d29-kittystream-shows-pictures-of-any-number-as-one-kitty-image-with-two-frames-decided) | KittyStream shows pictures of any number as one Kitty image, with two frames | Decided |
 | [D30](#d30-the-module-builds-with-go-125-decided-amends-d15) | The module builds with Go 1.25 | Decided. Amends D15 |
 | [D31](#d31-a-frame-is-one-write-the-program-chooses-to-animate-and-there-is-no-animator-decided) | A frame is one write, the program chooses to animate, and there is no Animator | Decided |
 | [D32](#d32-macos-cannot-fail-ci-decided-amends-d16) | macOS cannot fail CI | Decided. Amends D16 |
 | [D33](#d33-a-workflow-publishes-the-github-release-when-a-version-tag-is-pushed-decided) | A workflow publishes the GitHub release when a version tag is pushed | Decided |
 | [D34](#d34-the-terminal-tests-run-on-linux-macos-and-the-bsds-decided) | The terminal tests run on Linux, macOS and the BSDs | Decided |
+| [D35](#d35-detect-asks-the-terminal-on-windows-decided-amends-d26-amends-d28) | Detect asks the terminal on Windows | Decided. Amends D26. Amends D28 |
 
 ### D1. rasterm is a rewrite of BourgeoisBear/rasterm. Decided.
 
@@ -868,7 +869,7 @@ The rules of the draft:
 No maintainer chose the API, so this is Proposed. Open questions 6, 7 and 8
 ask about the writes, the detection and the other encoders.
 
-### D26. Detect asks the terminal for each protocol, and replaces Available. Decided. Amends D3. Amends D4. Amends D23. Amends D24. Amended by D27. Amended by D28.
+### D26. Detect asks the terminal for each protocol, and replaces Available. Decided. Amends D3. Amends D4. Amends D23. Amends D24. Amended by D27. Amended by D28. Amended by D35.
 
 Date: 2026-11-14. Source: a maintainer asked to detect each protocol by a query to
 the terminal, with `TERM_GRAPHICS` first and the other variables of the
@@ -951,7 +952,7 @@ for the answers. `pollIn` waits at most 20 ms at a time, and then checks the
 context. `WithGetenv` lets a test give `Detect` an environment, and lets a
 program such as `usql` give its own `TERM_GRAPHICS`.
 
-### D28. The code of D25 and D26 makes these choices. Decided. Amends D25. Amends D26.
+### D28. The code of D25 and D26 makes these choices. Decided. Amends D25. Amends D26. Amended by D35.
 
 Date: 2026-11-14. Source: the implementation of D25, D26 and D27.
 
@@ -1129,8 +1130,44 @@ this. On OpenBSD, it also needs a call to `poll`, which `Detect` uses for its
 timeout (D23). A test with no query showed both. So `readLine` in the tests
 reads in raw mode on these two systems.
 
-`Detect` does not ask the terminal on Windows. [BACKLOG.md](BACKLOG.md) holds
-what a test there found.
+`Detect` did not ask the terminal on Windows. D35 changes that.
+
+### D35. Detect asks the terminal on Windows. Decided. Amends D26. Amends D28.
+
+Date: 2026-12-25. Source: a maintainer asked for it, after a test on Windows 11
+26H2 (D34).
+
+On Windows, `Detect` read only the environment, so it did not find Sixel. Now
+it sends the queries of D26 there too. `term_windows.go` reads the answers with
+`ReadConsoleInputW`, in the mode `ENABLE_VIRTUAL_TERMINAL_INPUT`, one record at
+a time. It puts the modes of the console back after.
+
+A console host is a program between `rasterm` and the terminal. The two hosts
+in the test behave differently:
+
+- The host of Windows Terminal 1.24 passes each query to the terminal, and the
+  answers come in order. `Detect` then works as on Unix.
+- The host that is part of Windows answers DA1 itself, with no Sixel, and
+  drops the Kitty queries. It passes the other queries, and their answers come
+  after DA1, about 20 ms later in the test. The OpenSSH server of Windows and
+  some terminals use this host.
+
+So these rules apply on Windows only:
+
+- When the answer to DA1 is the first answer, `Detect` waits for the size of a
+  cell, which is the last query before DA1. Without this wait, the late answers
+  reach the program as input. If the terminal does not answer that query, the
+  wait takes the whole timeout.
+- When the answers name no protocol, `Detect` reads the environment, because
+  the host can hide a protocol. D28 does not do this on other systems. A
+  terminal that the environment named before is still found.
+- When the console does not take the modes, as before Windows 10, `Detect`
+  reads the environment.
+
+`TestDetectWindows` runs `Detect` in a pseudo console and plays the terminal.
+It uses the host that is part of Windows, and CI runs it. A separate program
+tested the host of Windows Terminal, with answers for Kitty and for Sixel. No
+test used the window of a real terminal.
 
 ## Open questions for the maintainers
 
