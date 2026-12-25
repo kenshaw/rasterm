@@ -3,6 +3,9 @@
 # GitHub sometimes has no macOS runner, and the job then fails before it
 # starts. This workflow is apart from test.yml, so that a macOS job cannot
 # fail a push or a pull request (D32).
+#
+# The runner has an Intel processor, because GitHub is short of the arm64 ones.
+# No job runs the arm64 code. test.yml runs only go vet for it (D36).
 name: macOS
 
 on:
@@ -13,8 +16,8 @@ permissions:
 
 jobs:
   test:
-    name: macos-latest (go ${{ matrix.go }})
-    runs-on: macos-latest
+    name: macos-15-intel (go ${{ matrix.go }})
+    runs-on: macos-15-intel
     strategy:
       fail-fast: false
       matrix:

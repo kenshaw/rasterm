@@ -106,10 +106,11 @@ dbmeta D110. A bare number, as in D3, names a decision in this document.
 | [D29](#d29-kittystream-shows-pictures-of-any-number-as-one-kitty-image-with-two-frames-decided) | KittyStream shows pictures of any number as one Kitty image, with two frames | Decided |
 | [D30](#d30-the-module-builds-with-go-125-decided-amends-d15) | The module builds with Go 1.25 | Decided. Amends D15 |
 | [D31](#d31-a-frame-is-one-write-the-program-chooses-to-animate-and-there-is-no-animator-decided) | A frame is one write, the program chooses to animate, and there is no Animator | Decided |
-| [D32](#d32-macos-cannot-fail-ci-decided-amends-d16) | macOS cannot fail CI | Decided. Amends D16 |
+| [D32](#d32-macos-cannot-fail-ci-decided-amends-d16-amended-by-d36) | macOS cannot fail CI | Decided. Amends D16. Amended by D36 |
 | [D33](#d33-a-workflow-publishes-the-github-release-when-a-version-tag-is-pushed-decided) | A workflow publishes the GitHub release when a version tag is pushed | Decided |
 | [D34](#d34-the-terminal-tests-run-on-linux-macos-and-the-bsds-decided) | The terminal tests run on Linux, macOS and the BSDs | Decided |
 | [D35](#d35-detect-asks-the-terminal-on-windows-decided-amends-d26-amends-d28) | Detect asks the terminal on Windows | Decided. Amends D26. Amends D28 |
+| [D36](#d36-the-macos-workflow-uses-an-intel-runner-decided-amends-d32) | The macOS workflow uses an Intel runner | Decided. Amends D32 |
 
 ### D1. rasterm is a rewrite of BourgeoisBear/rasterm. Decided.
 
@@ -1077,7 +1078,7 @@ and kept what the code does (D28).
 
 The code does not change.
 
-### D32. macOS cannot fail CI. Decided. Amends D16.
+### D32. macOS cannot fail CI. Decided. Amends D16. Amended by D36.
 
 Date: 2026-12-25. Source: a maintainer asked that macOS cannot fail CI.
 
@@ -1176,6 +1177,17 @@ a cell in about 10 ms, and the image showed, from PowerShell and from
 program started. Windows Terminal did not report its name, its version or its
 number of Sixel colors, so `Name`, `Version` and `SixelColors` stay empty
 there.
+
+### D36. The macOS workflow uses an Intel runner. Decided. Amends D32.
+
+Date: 2026-12-26. Source: a maintainer decided it for all projects, because
+GitHub is permanently short of arm64 macOS runners.
+
+- The macOS workflow runs on `macos-15-intel`, not on `macos-latest`, which is
+  arm64. A maintainer still starts it by hand.
+- No job runs the code on Apple silicon. The Test workflow still runs `go vet`
+  with `GOOS=darwin` and `GOARCH=arm64`, which finds code that does not build
+  there.
 
 ## Open questions for the maintainers
 

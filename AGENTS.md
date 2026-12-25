@@ -152,7 +152,8 @@ TERM_GRAPHICS=sixel go test -count=1 ./...
 
 CI runs the build and the tests on Linux and Windows, on the Go release of
 `go.mod` and on the latest (D16). It runs only `go vet` for macOS, and a
-maintainer starts the macOS workflow by hand (D32). After you
+maintainer starts the macOS workflow by hand (D32). That workflow uses an
+Intel runner, so no job runs the code on Apple silicon (D36). After you
 change `term_windows.go`, run `GOOS=windows go vet ./...`. After you change
 `term_unix.go`, run `GOOS=darwin go vet ./...`. No job builds `term_other.go`,
 so run `GOOS=js GOARCH=wasm go vet ./...` after you change it.
