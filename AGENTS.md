@@ -20,6 +20,8 @@ D110, adopted here as D8).
 3. Load the `go-pedantry` skill before you write or review Go code. Follow it
    where it does not conflict with a rule in this file. A rule in this file
    wins where the two conflict.
+4. Never put a `Claude-Session:` line, or any other claude.ai session link or ID,
+   in a commit message, a pull request, an issue, a release note or a comment.
 
 `CLAUDE.md` holds one line that imports this file, so that Claude Code and
 every other agent read the same rules. Edit this file, not that one.
